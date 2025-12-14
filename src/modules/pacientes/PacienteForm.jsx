@@ -6,13 +6,12 @@ export default function PacienteForm() {
   const { id } = useParams(); // si existe, estamos en modo edición
   const navigate = useNavigate();
 
+  // Alinear con el backend (modelo Paciente: nombre, apellido, genero, edad)
   const [form, setForm] = useState({
     nombre: '',
     apellido: '',
     genero: '',
     edad: '',
-    telefono: '',
-    email: '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -33,8 +32,6 @@ export default function PacienteForm() {
           apellido: data.apellido ?? '',
           genero: data.genero ?? '',
           edad: data.edad ?? '',
-          telefono: data.telefono ?? '',
-          email: data.email ?? '',
         });
       } catch {
         setError('No se pudo cargar la información del paciente.');
@@ -56,17 +53,18 @@ export default function PacienteForm() {
     setLoading(true);
     setError('');
 
+    const payload = {
+      nombre: form.nombre,
+      apellido: form.apellido,
+      genero: form.genero,
+      edad: form.edad === '' ? null : Number(form.edad),
+    };
+
     try {
       if (esEdicion) {
-        await updatePaciente(id, {
-          ...form,
-          edad: form.edad === '' ? null : Number(form.edad),
-        });
+        await updatePaciente(id, payload);
       } else {
-        await createPaciente({
-          ...form,
-          edad: form.edad === '' ? null : Number(form.edad),
-        });
+        await createPaciente(payload);
       }
       navigate('/pacientes');
     } catch {
@@ -77,55 +75,81 @@ export default function PacienteForm() {
   }
 
   if (cargandoInicial) {
-    return <p>Cargando información...</p>;
+    return <p className="container">Cargando información...</p>;
   }
 
   return (
-    <div style={{ maxWidth: 600, margin: '24px auto', padding: 16 }}>
-      <h2>{esEdicion ? 'Editar paciente' : 'Nuevo paciente'}</h2>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="h2">{esEdicion ? 'Editar paciente' : 'Nuevo paciente'}</h2>
+        <span className="badge">Formulario</span>
+      </div>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className="muted" style={{ color: '#b91c1c' }}>{error}</p>}
 
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Nombre</label>
-          <input name="nombre" value={form.nombre} onChange={handleChange} required />
-        </div>
+      <div className="card">
+        <form onSubmit={handleSubmit} className="form-grid">
+          <div className="form-row">
+            <label className="label" htmlFor="nombre">Nombre</label>
+            <input
+              id="nombre"
+              name="nombre"
+              className="input"
+              value={form.nombre}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Apellido</label>
-          <input name="apellido" value={form.apellido} onChange={handleChange} required />
-        </div>
+          <div className="form-row">
+            <label className="label" htmlFor="apellido">Apellido</label>
+            <input
+              id="apellido"
+              name="apellido"
+              className="input"
+              value={form.apellido}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Género</label>
-          <select name="genero" value={form.genero} onChange={handleChange}>
-            <option value="">Selecciona una opción</option>
-            <option value="M">Masculino</option>
-            <option value="F">Femenino</option>
-          </select>
-        </div>
+          <div className="form-row">
+            <label className="label" htmlFor="genero">Género</label>
+            <select
+              id="genero"
+              name="genero"
+              className="select"
+              value={form.genero}
+              onChange={handleChange}
+            >
+              <option value="">Selecciona una opción</option>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Edad</label>
-          <input name="edad" type="number" value={form.edad} onChange={handleChange} />
-        </div>
+          <div className="form-row">
+            <label className="label" htmlFor="edad">Edad</label>
+            <input
+              id="edad"
+              name="edad"
+              type="number"
+              className="input"
+              value={form.edad}
+              onChange={handleChange}
+            />
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Teléfono</label>
-          <input name="telefono" value={form.telefono} onChange={handleChange} />
-        </div>
-
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Correo electrónico</label>
-          <input name="email" type="email" value={form.email} onChange={handleChange} />
-        </div>
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="submit" disabled={loading}>{loading ? 'Guardando...' : 'Guardar'}</button>
-          <button type="button" onClick={() => navigate('/pacientes')}>Cancelar</button>
-        </div>
-      </form>
+          <div className="toolbar mt-16">
+            <button type="submit" className="btn primary" disabled={loading}>
+              {loading ? 'Guardando...' : 'Guardar'}
+            </button>
+            <button type="button" className="btn secondary" onClick={() => navigate('/pacientes')}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

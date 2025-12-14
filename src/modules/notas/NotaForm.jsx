@@ -81,75 +81,98 @@ export default function NotaForm() {
 
   if (!citaId) {
     return (
-      <div style={{ maxWidth: 720, margin: '24px auto', padding: 16 }}>
-        <h2>Nueva nota</h2>
-        <p style={{ color: 'red' }}>
-          No se detectó un ID de cita. Usa el flujo: Citas → "Registrar nota psicológica".
-        </p>
+      <div className="container">
+        <div className="page-header">
+          <h2 className="h2">Nueva nota</h2>
+          <span className="badge">Validación</span>
+        </div>
+        <div className="card">
+          <p className="muted" style={{ color: '#b91c1c' }}>
+            No se detectó un ID de cita. Usa el flujo: Citas → "Registrar nota psicológica".
+          </p>
+          <div className="toolbar mt-16">
+            <button type="button" className="btn secondary" onClick={() => navigate('/citas')}>
+              Ir a Citas
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (cargandoInicial) {
-    return <p style={{ padding: 16 }}>Cargando información...</p>;
+    return <p className="container">Cargando información...</p>;
   }
 
   return (
-    <div style={{ maxWidth: 720, margin: '24px auto', padding: 16 }}>
-      <h2>{esEdicion ? `Editar nota (Cita #${citaId})` : `Nueva nota (Cita #${citaId})`}</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <div className="container">
+      <div className="page-header">
+        <h2 className="h2">{esEdicion ? `Editar nota (Cita #${citaId})` : `Nueva nota (Cita #${citaId})`}</h2>
+        <span className="badge">Psicología</span>
+      </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Objetivo terapéutico</label>
-          <textarea
-            name="objetivo_terapeutico"
-            value={form.objetivo_terapeutico}
-            onChange={handleChange}
-            rows={3}
-          />
-        </div>
+      {error && <p className="muted" style={{ color: '#b91c1c' }}>{error}</p>}
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Enfoque terapéutico</label>
-          <input
-            type="text"
-            name="enfoque_terapeutico"
-            value={form.enfoque_terapeutico}
-            onChange={handleChange}
-          />
-        </div>
+      <div className="card">
+        <form onSubmit={handleSubmit} className="form-grid">
+          <div className="form-row">
+            <label className="label" htmlFor="objetivo_terapeutico">Objetivo terapéutico</label>
+            <textarea
+              id="objetivo_terapeutico"
+              name="objetivo_terapeutico"
+              className="textarea"
+              rows={3}
+              value={form.objetivo_terapeutico}
+              onChange={handleChange}
+            />
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Plan de intervención</label>
-          <textarea
-            name="plan_intervencion"
-            value={form.plan_intervencion}
-            onChange={handleChange}
-            rows={4}
-          />
-        </div>
+          <div className="form-row">
+            <label className="label" htmlFor="enfoque_terapeutico">Enfoque terapéutico</label>
+            <input
+              id="enfoque_terapeutico"
+              name="enfoque_terapeutico"
+              className="input"
+              value={form.enfoque_terapeutico}
+              onChange={handleChange}
+            />
+          </div>
 
-        <div style={{ display: 'grid', gap: 4 }}>
-          <label>Notas / Tareas iniciales</label>
-          <textarea
-            name="notas"
-            value={form.notas}
-            onChange={handleChange}
-            rows={3}
-            placeholder="Alias para tareas_iniciales en backend"
-          />
-        </div>
+          <div className="form-row">
+            <label className="label" htmlFor="plan_intervencion">Plan de intervención</label>
+            <textarea
+              id="plan_intervencion"
+              name="plan_intervencion"
+              className="textarea"
+              rows={4}
+              value={form.plan_intervencion}
+              onChange={handleChange}
+            />
+          </div>
 
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="submit" disabled={loading}>
-            {loading ? 'Guardando...' : 'Guardar'}
-          </button>
-          <button type="button" onClick={() => navigate('/notas')}>
-            Cancelar
-          </button>
-        </div>
-      </form>
+          <div className="form-row">
+            <label className="label" htmlFor="notas">Notas / Tareas iniciales</label>
+            <textarea
+              id="notas"
+              name="notas"
+              className="textarea"
+              rows={3}
+              placeholder="Alias para tareas_iniciales en backend"
+              value={form.notas}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="toolbar mt-16">
+            <button type="submit" className="btn primary" disabled={loading}>
+              {loading ? 'Guardando...' : 'Guardar'}
+            </button>
+            <button type="button" className="btn secondary" onClick={() => navigate('/notas')}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

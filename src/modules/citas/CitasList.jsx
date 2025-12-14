@@ -24,11 +24,10 @@ export default function CitasList() {
 
   async function cargarPacientes() {
     try {
-      // trae la primera página; ajusta si necesitas más resultados en el combo
       const data = await fetchPacientes({ page: 1, search: '' });
       setPacientes(data.resultados);
     } catch {
-      // no es crítico si falla, opcionalmente loggear
+      setPacientes([]);
     }
   }
 
@@ -90,71 +89,94 @@ export default function CitasList() {
   }
 
   return (
-    <div style={{ maxWidth: 1000, margin: '24px auto', padding: 16 }}>
-      <h2>Citas</h2>
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      {/* Filtros */}
-      <div style={{ marginBottom: '1rem', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <select
-          value={pacienteId}
-          onChange={(e) => {
-            setPacienteId(e.target.value);
-            setPage(1);
-          }}
-          style={{ padding: 8 }}
-        >
-          <option value="">Todos los pacientes</option>
-          {pacientes.map((pac) => (
-            <option key={pac.id} value={pac.id}>
-              {pac.nombre} {pac.apellido}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={tipo}
-          onChange={(e) => {
-            setTipo(e.target.value);
-            setPage(1);
-          }}
-          style={{ padding: 8 }}
-        >
-          <option value="">Todos los tipos</option>
-          <option value="Primera vez">Primera vez</option>
-          <option value="Seguimiento">Seguimiento</option>
-        </select>
-
-        <input
-          type="date"
-          value={fechaInicio}
-          onChange={(e) => {
-            setFechaInicio(e.target.value);
-            setPage(1);
-          }}
-          style={{ padding: 8 }}
-        />
-
-        <input
-          type="date"
-          value={fechaFin}
-          onChange={(e) => {
-            setFechaFin(e.target.value);
-            setPage(1);
-          }}
-          style={{ padding: 8 }}
-        />
-
-        <button onClick={handleNuevaCita} style={{ padding: '8px 12px', marginLeft: 'auto' }}>
-          Nueva cita
-        </button>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="h2">Citas</h2>
+        <span className="badge">Gestión y filtros</span>
       </div>
 
-      {loading ? (
-        <p>Cargando...</p>
-      ) : (
-        <table border="1" cellPadding="6" cellSpacing="0" style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {error && <p className="muted" style={{ color: '#b91c1c' }}>{error}</p>}
+
+      {/* Filtros */}
+      <div className="card">
+        <div className="form-grid">
+          <div className="form-row">
+            <label className="label" htmlFor="selPaciente">Paciente</label>
+            <select
+              id="selPaciente"
+              className="select"
+              value={pacienteId}
+              onChange={(e) => {
+                setPacienteId(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Todos los pacientes</option>
+              {pacientes.map((pac) => (
+                <option key={pac.id} value={pac.id}>
+                  {pac.nombre} {pac.apellido}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-row">
+            <label className="label" htmlFor="selTipo">Tipo de cita</label>
+            <select
+              id="selTipo"
+              className="select"
+              value={tipo}
+              onChange={(e) => {
+                setTipo(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Todos</option>
+              <option value="Primera vez">Primera vez</option>
+              <option value="Seguimiento">Seguimiento</option>
+            </select>
+          </div>
+
+          <div className="form-row">
+            <label className="label" htmlFor="fechaInicio">Fecha inicio</label>
+            <input
+              id="fechaInicio"
+              type="date"
+              className="input"
+              value={fechaInicio}
+              onChange={(e) => {
+                setFechaInicio(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+
+          <div className="form-row">
+            <label className="label" htmlFor="fechaFin">Fecha fin</label>
+            <input
+              id="fechaFin"
+              type="date"
+              className="input"
+              value={fechaFin}
+              onChange={(e) => {
+                setFechaFin(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="toolbar mt-16">
+          <button className="btn primary" onClick={handleNuevaCita}>
+            Nueva cita
+          </button>
+          <span className="muted right">{loading ? 'Cargando...' : `${total} registro(s)`}</span>
+        </div>
+      </div>
+
+      {/* Tabla */}
+      <div className="table-wrap mt-16">
+        <table className="table">
           <thead>
             <tr>
               <th>Paciente</th>
@@ -168,7 +190,7 @@ export default function CitasList() {
           <tbody>
             {citas.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center' }}>
+                <td colSpan={6} className="muted">
                   No hay citas para mostrar.
                 </td>
               </tr>
@@ -180,30 +202,32 @@ export default function CitasList() {
                   <td>{cita.hora}</td>
                   <td>{cita.tipo}</td>
                   <td>{cita.motivo}</td>
-                  <td style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button onClick={() => handleEditar(cita.id)}>Editar</button>
-                    <button onClick={() => handleEliminar(cita.id)}>Eliminar</button>
-                    <button onClick={() => navigate(`/notas/nueva?cita=${cita.id}`)}>Registrar nota</button>
-                    <button onClick={() => navigate(`/notas/${cita.id}/editar`)}>Editar nota</button>
+                  <td>
+                    <div className="toolbar">
+                      <button className="btn secondary" onClick={() => handleEditar(cita.id)}>Editar</button>
+                      <button className="btn danger" onClick={() => handleEliminar(cita.id)}>Eliminar</button>
+                      <button className="btn primary" onClick={() => navigate(`/notas/nueva?cita=${cita.id}`)}>Registrar nota</button>
+                      <button className="btn secondary" onClick={() => navigate(`/notas/${cita.id}/editar`)}>Editar nota</button>
+                    </div>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
-      )}
+      </div>
 
       {/* Paginación */}
-      <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}>
+      <div className="toolbar mt-16">
+        <button className="btn secondary" onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}>
           Anterior
         </button>
 
-        <span>
+        <span className="muted">
           Página {page} de {totalPaginas || 1}
         </span>
 
-        <button onClick={() => setPage((p) => p + 1)} disabled={page >= totalPaginas}>
+        <button className="btn secondary" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPaginas}>
           Siguiente
         </button>
       </div>

@@ -7,11 +7,13 @@ import CitasList from './modules/citas/CitasList';
 import CitaForm from './modules/citas/CitaForm';
 import NotasList from './modules/notas/NotasList';
 import NotaForm from './modules/notas/NotaForm';
+import Reportes from './modules/reportes/Reportes';
+import AppShell from './ui/AppShell';
 
 // Definir este componente fuera de la renderización para cumplir con las reglas de React 19/ESLint
 function PrivateRoute({ children }) {
   const token = localStorage.getItem('access');
-  return token ? children : <Navigate to="/login" replace />;
+  return token ? <AppShell>{children}</AppShell> : <Navigate to="/login" replace />;
 }
 
 export default function AppRouter() {
@@ -109,6 +111,14 @@ export default function AppRouter() {
           element={
             <PrivateRoute>
               <NotaForm />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/reportes"
+          element={
+            <PrivateRoute>
+              <Reportes />
             </PrivateRoute>
           }
         />

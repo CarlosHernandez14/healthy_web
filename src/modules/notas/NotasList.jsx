@@ -3,11 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fetchNotas, deleteNota, fetchNotaById } from './notas.api';
 import { fetchPacientes } from '../pacientes/pacientes.api';
 
-/**
- * Lista de "Notas Psicológicas" basadas en Citas.
- * - Filtra por paciente y admite ?cita=<id> en la URL para enfocarse en una cita.
- * - Permite navegar a crear/editar la nota (la nota se guarda como campos en la Cita).
- */
+
 export default function NotasList() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -32,7 +28,7 @@ export default function NotasList() {
       const data = await fetchPacientes({ page: 1, search: '' });
       setPacientes(data.resultados);
     } catch {
-      // opcional: log
+      setPacientes([]);
     }
   }
 
@@ -70,10 +66,7 @@ export default function NotasList() {
   }, [page, pacienteId, tipo, citaParam]);
 
   function handleNuevaNota() {
-    if (!citaParam) {
-      alert('Selecciona una cita desde el módulo de Citas para registrar la nota (usa el botón "Registrar nota psicológica").');
-      return;
-    }
+    if (!citaParam) return;
     navigate(`/notas/nueva?cita=${citaParam}`);
   }
 
@@ -93,55 +86,76 @@ export default function NotasList() {
   }
 
   return (
-    <div style={{ maxWidth: 1000, margin: '24px auto', padding: 16 }}>
-      <h2>Notas psicológicas</h2>
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      {/* Info de contexto si se llegó con ?cita= */}
-      {citaParam && (
-        <div style={{ padding: 8, background: '#f6f6f6', marginBottom: 12, border: '1px solid #ddd' }}>
-          <strong>Cita seleccionada:</strong> {citaParam}
-          <span style={{ marginLeft: 8, color: '#666' }}>
-            (el botón "Nuevo registro" llenará la nota para esta cita)
-          </span>
-        </div>
-      )}
-
-      {/* Filtros */}
-      <div style={{ marginBottom: '1rem', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <select
-          value={pacienteId}
-          onChange={(e) => setPacienteId(e.target.value)}
-          style={{ padding: 8 }}
-        >
-          <option value="">Todos los pacientes</option>
-          {pacientes.map((pac) => (
-            <option key={pac.id} value={pac.id}>
-              {pac.nombre} {pac.apellido}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={tipo}
-          onChange={(e) => setTipo(e.target.value)}
-          style={{ padding: 8 }}
-        >
-          <option value="">Todos los tipos</option>
-          <option value="Primera vez">Primera vez</option>
-          <option value="Seguimiento">Seguimiento</option>
-        </select>
-
-        <button onClick={handleNuevaNota} style={{ padding: '8px 12px', marginLeft: 'auto' }}>
-          Nuevo registro
-        </button>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="h2">Notas psicológicas</h2>
+        <span className="badge">Módulo especializado</span>
       </div>
 
-      {loading ? (
-        <p>Cargando...</p>
-      ) : (
-        <table border="1" cellPadding="6" cellSpacing="0" style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {error && <p className="muted" style={{ color: '#b91c1c' }}>{error}</p>}
+
+      <div className="card">
+        {/* Info de contexto si se llegó con ?cita= */}
+        {citaParam && (
+          <div className="muted" style={{ padding: 8, background: '#f9fafb', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 12 }}>
+            Cita seleccionada: <strong>#{citaParam}</strong>. El botón "Nuevo registro" creará/editará la nota de esta cita.
+          </div>
+        )}
+
+        {/* Filtros */}
+        <div className="form-grid">
+          <div className="form-row">
+            <label className="label" htmlFor="paciente">Paciente</label>
+            <select
+              id="paciente"
+              className="select"
+              value={pacienteId}
+              onChange={(e) => setPacienteId(e.target.value)}
+              disabled={Boolean(citaParam)}
+              title={citaParam ? 'Filtro deshabilitado cuando hay una cita seleccionada' : undefined}
+            >
+              <option value="">Todos los pacientes</option>
+              {pacientes.map((pac) => (
+                <option key={pac.id} value={pac.id}>
+                  {pac.nombre} {pac.apellido}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-row">
+            <label className="label" htmlFor="tipo">Tipo de cita</label>
+            <select
+              id="tipo"
+              className="select"
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value)}
+              disabled={Boolean(citaParam)}
+              title={citaParam ? 'Filtro deshabilitado cuando hay una cita seleccionada' : undefined}
+            >
+              <option value="">Todos</option>
+              <option value="Primera vez">Primera vez</option>
+              <option value="Seguimiento">Seguimiento</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="toolbar mt-16">
+          <button
+            className="btn primary"
+            onClick={handleNuevaNota}
+            disabled={!citaParam || loading}
+            title={!citaParam ? 'Selecciona una cita desde el módulo Citas para registrar la nota' : undefined}
+          >
+            Nuevo registro
+          </button>
+          <span className="muted right">{loading ? 'Cargando...' : `${total} registro(s)`}</span>
+        </div>
+      </div>
+
+      {/* Tabla */}
+      <div className="table-wrap mt-16">
+        <table className="table">
           <thead>
             <tr>
               <th>Cita</th>
@@ -156,7 +170,7 @@ export default function NotasList() {
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan="7" style={{ textAlign: 'center' }}>
+                <td colSpan={7} className="muted">
                   No hay registros para mostrar.
                 </td>
               </tr>
@@ -175,9 +189,11 @@ export default function NotasList() {
                     <td style={{ maxWidth: 240, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {it.tareas_iniciales}
                     </td>
-                    <td style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => handleEditar(it.citaId)}>Editar</button>
-                      <button onClick={() => handleLimpiar(it.citaId)}>Limpiar</button>
+                    <td>
+                      <div className="toolbar">
+                        <button className="btn secondary" onClick={() => handleEditar(it.citaId)}>Editar</button>
+                        <button className="btn danger" onClick={() => handleLimpiar(it.citaId)}>Limpiar</button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -185,20 +201,22 @@ export default function NotasList() {
             )}
           </tbody>
         </table>
-      )}
-
-      {/* Paginación */}
-      <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}>
-          Anterior
-        </button>
-        <span>
-          Página {page} de {totalPaginas}
-        </span>
-        <button onClick={() => setPage((p) => p + 1)} disabled={page >= totalPaginas}>
-          Siguiente
-        </button>
       </div>
+
+      {/* Paginación (oculta si hay citaParam) */}
+      {!citaParam && (
+        <div className="toolbar mt-16">
+          <button className="btn secondary" onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}>
+            Anterior
+          </button>
+          <span className="muted">
+            Página {page} de {totalPaginas}
+          </span>
+          <button className="btn secondary" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPaginas}>
+            Siguiente
+          </button>
+        </div>
+      )}
     </div>
   );
 }

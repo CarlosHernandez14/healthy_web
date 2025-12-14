@@ -55,66 +55,78 @@ export default function PacientesList() {
     navigate(`/pacientes/${id}/editar`);
   }
 
-  const pageSize = 10; // ajusta al page_size que uses en DRF
-  const totalPaginas = Math.ceil(total / pageSize);
+  const pageSize = 10; // alinea con el page_size del backend
+  const totalPaginas = Math.ceil(total / pageSize) || 1;
 
   return (
-    <div style={{ maxWidth: 1000, margin: '24px auto', padding: 16 }}>
-      <h2>Pacientes</h2>
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      {/* Filtros */}
-      <div style={{ marginBottom: '1rem', display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input
-          type="text"
-          placeholder="Buscar por nombre o apellido"
-          value={search}
-          onChange={(e) => {
-            setPage(1);
-            setSearch(e.target.value);
-          }}
-          style={{ padding: 8, flex: 1 }}
-        />
-
-        {/* Filtro por género, si aplica */}
-        <select
-          value={genero}
-          onChange={(e) => {
-            setPage(1);
-            setGenero(e.target.value);
-          }}
-          style={{ padding: 8 }}
-        >
-          <option value="">Todos los géneros</option>
-          <option value="M">Masculino</option>
-          <option value="F">Femenino</option>
-          {/* agrega más opciones si tu modelo lo permite */}
-        </select>
-
-        <button onClick={handleNuevo} style={{ padding: '8px 12px' }}>
-          Nuevo paciente
-        </button>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="h2">Pacientes</h2>
+        <span className="badge">CRUD</span>
       </div>
 
-      {loading ? (
-        <p>Cargando...</p>
-      ) : (
-        <table border="1" cellPadding="6" cellSpacing="0" style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {error && <p className="muted" style={{ color: '#b91c1c' }}>{error}</p>}
+
+      {/* Filtros */}
+      <div className="card">
+        <div className="form-grid">
+          <div className="form-row">
+            <label className="label" htmlFor="search">Buscar</label>
+            <input
+              id="search"
+              className="input"
+              type="text"
+              placeholder="Nombre o apellido"
+              value={search}
+              onChange={(e) => {
+                setPage(1);
+                setSearch(e.target.value);
+              }}
+            />
+          </div>
+
+          <div className="form-row">
+            <label className="label" htmlFor="genero">Género</label>
+            <select
+              id="genero"
+              className="select"
+              value={genero}
+              onChange={(e) => {
+                setPage(1);
+                setGenero(e.target.value);
+              }}
+            >
+              <option value="">Todos</option>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="toolbar mt-16">
+          <button className="btn primary" onClick={handleNuevo}>
+            Nuevo paciente
+          </button>
+          <span className="muted right">{loading ? 'Cargando...' : `${total} registro(s)`}</span>
+        </div>
+      </div>
+
+      {/* Tabla */}
+      <div className="table-wrap mt-16">
+        <table className="table">
           <thead>
             <tr>
               <th>Nombre</th>
               <th>Apellido</th>
               <th>Género</th>
               <th>Edad</th>
-              <th>Teléfono</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {pacientes.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center' }}>
+                <td colSpan={5} className="muted">
                   No hay pacientes para mostrar.
                 </td>
               </tr>
@@ -125,30 +137,39 @@ export default function PacientesList() {
                   <td>{paciente.apellido}</td>
                   <td>{paciente.genero}</td>
                   <td>{paciente.edad}</td>
-                  <td>{paciente.telefono}</td>
-                  <td style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => handleVerCitas(paciente.id)}>Citas</button>
-                    <button onClick={() => handleEditar(paciente.id)}>Editar</button>
-                    <button onClick={() => handleEliminar(paciente.id)}>Eliminar</button>
+                  <td>
+                    <div className="toolbar">
+                      <button className="btn secondary" onClick={() => handleVerCitas(paciente.id)}>Citas</button>
+                      <button className="btn secondary" onClick={() => handleEditar(paciente.id)}>Editar</button>
+                      <button className="btn danger" onClick={() => handleEliminar(paciente.id)}>Eliminar</button>
+                    </div>
                   </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
-      )}
+      </div>
 
-      {/* Paginación simple */}
-      <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button onClick={() => setPage((p) => Math.max(p - 1, 1))} disabled={page === 1}>
+      {/* Paginación */}
+      <div className="toolbar mt-16">
+        <button
+          className="btn secondary"
+          onClick={() => setPage((p) => Math.max(p - 1, 1))}
+          disabled={page === 1}
+        >
           Anterior
         </button>
 
-        <span>
-          Página {page} de {totalPaginas || 1}
+        <span className="muted">
+          Página {page} de {totalPaginas}
         </span>
 
-        <button onClick={() => setPage((p) => p + 1)} disabled={page >= totalPaginas}>
+        <button
+          className="btn secondary"
+          onClick={() => setPage((p) => p + 1)}
+          disabled={page >= totalPaginas}
+        >
           Siguiente
         </button>
       </div>
