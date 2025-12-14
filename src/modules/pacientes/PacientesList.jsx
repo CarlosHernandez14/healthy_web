@@ -47,6 +47,10 @@ export default function PacientesList() {
     }
   }
 
+  function handleVerCitas(id) {
+    navigate(`/pacientes/${id}/citas`);
+  }
+
   function handleEditar(id) {
     navigate(`/pacientes/${id}/editar`);
   }
@@ -123,6 +127,7 @@ export default function PacientesList() {
                   <td>{paciente.edad}</td>
                   <td>{paciente.telefono}</td>
                   <td style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => handleVerCitas(paciente.id)}>Citas</button>
                     <button onClick={() => handleEditar(paciente.id)}>Editar</button>
                     <button onClick={() => handleEliminar(paciente.id)}>Eliminar</button>
                   </td>
