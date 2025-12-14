@@ -8,6 +8,8 @@ export default function Dashboard() {
 
       <nav style={{ marginTop: 16, display: 'flex', gap: 12 }}>
         <Link to="/pacientes">Ir a Pacientes</Link>
+        <Link to="/citas">Ir a Citas</Link>
+        <Link to="/plan">Ir a Plan alimenticio</Link>
       </nav>
     </div>
   );
